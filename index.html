@@ -1527,7 +1527,7 @@
       }
     }
 
-      // ==========================================
+        // ==========================================
   // 12. INIT
   // ==========================================
   window.onload = function () {
@@ -1544,69 +1544,47 @@
       "IMG_20261231_193634_451.jpg"
     ];
 
-    let observer;
-    let appliedCount = 0;
+    let photoIndex = 0;
 
-    const fillCardPhoto = (container, index) => {
-      if (!container || container.dataset.photoApplied === "1") return;
-      const src = photos[index % photos.length];
+    const injectIntoBox = (box) => {
+      if (!box || box.dataset.photoDone === "1") return;
+      const src = photos[photoIndex % photos.length];
+      photoIndex += 1;
 
-      // Sembunyikan overlay/placeholder gradient kalau ada
-      container.querySelectorAll("canvas, svg, video").forEach((el) => {
+      box.querySelectorAll("canvas, svg").forEach((el) => {
         el.style.display = "none";
       });
-      Array.from(container.children).forEach((child) => {
-        if (
-          child.tagName !== "IMG" &&
-          /MEMORY\s*0?[1-5]|upload foto/i.test(child.textContent || "")
-        ) {
+      Array.from(box.children).forEach((child) => {
+        if (child.tagName !== "IMG" && /MEMORY\s*0?[1-5]|upload foto/i.test(child.textContent || "")) {
           child.style.display = "none";
         }
       });
 
-      let img = container.querySelector("img");
+      let img = box.querySelector("img");
       if (!img) {
         img = document.createElement("img");
-        img.alt = `Memory 0${(index % photos.length) + 1}`;
-        container.prepend(img);
+        img.alt = `Memory ${photoIndex}`;
+        box.prepend(img);
       }
-
       img.src = src;
-      img.style.cssText =
-        "width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;position:relative;z-index:2;";
-      container.dataset.photoApplied = "1";
-      appliedCount += 1;
+      img.style.width = "100%";
+      img.style.height = "100%";
+      img.style.objectFit = "cover";
+      img.style.display = "block";
+      box.dataset.photoDone = "1";
     };
 
-    const applyPhotos = () => {
-      const memoryLabels = Array.from(document.querySelectorAll("*")).filter(
-        (el) =>
-          el.children.length === 0 &&
-          /MEMORY\s*0?[1-5]/i.test((el.textContent || "").trim())
+    const runOnce = () => {
+      const labels = Array.from(document.querySelectorAll("*")).filter(
+        (el) => el.children.length === 0 && /MEMORY\s*0?[1-5]/i.test((el.textContent || "").trim())
       );
 
-      if (memoryLabels.length) {
-        memoryLabels.forEach((label, i) => {
-          const box =
-            label.closest(
-              ".polaroid-img, .memory-img, .photo-box, .polaroid-media, [class*='photo'], [class*='image'], [class*='frame']"
-            ) ||
-            label.parentElement?.parentElement ||
-            label.parentElement;
-          fillCardPhoto(box, i);
+      if (labels.length) {
+        labels.forEach((lbl) => {
+          const box = lbl.parentElement && lbl.parentElement.closest("div") ? lbl.parentElement : lbl;
+          injectIntoBox(box);
         });
       }
-
-      const cards = document.querySelectorAll(
-        ".polaroid-card, .memory-card, [data-memory], .polaroid"
-      );
-      cards.forEach((card, i) => {
-        const media =
-          card.querySelector(
-            ".polaroid-img, .memory-img, .photo-box, .polaroid-media, [class*='photo'], [class*='image'], [class*='frame']"
-          ) || card;
-        fillCardPhoto(media, i);
-      });
 
       document.querySelectorAll("img").forEach((img, i) => {
         if (!img.getAttribute("src") || img.naturalWidth === 0) {
@@ -1614,21 +1592,10 @@
           img.style.display = "block";
         }
       });
-
-      if (appliedCount >= photos.length && observer) {
-        observer.disconnect();
-      }
     };
 
-    applyPhotos();
-    setTimeout(applyPhotos, 300);
-    setTimeout(applyPhotos, 1000);
-
-    observer = new MutationObserver(() => applyPhotos());
-    if (document.body) {
-      observer.observe(document.body, { childList: true, subtree: true });
-      setTimeout(() => observer.disconnect(), 4000);
-    }
+    runOnce();
+    setTimeout(runOnce, 600);
   };
 </script>
 </body>
