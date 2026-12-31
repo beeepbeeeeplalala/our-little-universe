@@ -1530,29 +1530,59 @@
     // ====================================================
     // 12. INIT
     // ====================================================
-    window.onload = function() {
-      animateCanvas();
-      renderHudDots();
-      renderPolaroids();
-      runIntroTyping();
+      window.onload = function () {
+    animateCanvas();
+    renderHudDots();
+    renderPolaroids();
+    runIntroTyping();
+
     const photos = [
-      "IMG_20261231_193631_642.jpg,
-      "IMG_20261231_193634_451.jpg",
-      "IMG_20261231_193633_524.jpg",
       "IMG_20261231_193628_756.jpg",
-      "IMG_20261231_193630_868.jpg"
+      "IMG_20261231_193630_868.jpg",
+      "IMG_20261231_193631_642.jpg",
+      "IMG_20261231_193633_524.jpg",
+      "IMG_20261231_193634_451.jpg"
     ];
-    const slots = [...document.querySelectorAll("img")];
-    slots.forEach((img, i) => {
-      if (!img.getAttribute("src") || img.naturalWidth === 0) {
-        img.src = photos[i % photos.length];
+
+    const applyPhotos = () => {
+      const cards = document.querySelectorAll(
+        ".polaroid-card, .memory-card, [data-memory], .polaroid"
+      );
+      if (cards.length) {
+        cards.forEach((card, i) => {
+          const src = photos[i % photos.length];
+          const img = card.querySelector("img");
+          if (img) {
+            img.src = src;
+            img.style.display = "block";
+          } else {
+            const placeholder = card.querySelector(
+              ".placeholder, .memory-placeholder, .photo-placeholder, canvas, svg"
+            );
+            const newImg = document.createElement("img");
+            newImg.src = src;
+            newImg.style.cssText =
+              "width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;";
+            if (placeholder) {
+              placeholder.replaceWith(newImg);
+            } else {
+              card.prepend(newImg);
+            }
+          }
+        });
       }
-    });
-  };
-</script>
 
-
+      document.querySelectorAll("img").forEach((img, i) => {
+        if (!img.getAttribute("src") || img.naturalWidth === 0) {
+          img.src = photos[i % photos.length];
+        }
+      });
     };
+
+    applyPhotos();
+    setTimeout(applyPhotos, 400);
+  };
+
   </script>
 </body>
 </html>
