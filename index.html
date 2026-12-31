@@ -1527,7 +1527,7 @@
       }
     }
 
-        // ==========================================
+          // ==========================================
   // 12. INIT
   // ==========================================
   window.onload = function () {
@@ -1544,58 +1544,64 @@
       "IMG_20261231_193634_451.jpg"
     ];
 
-    let photoIndex = 0;
-
-    const injectIntoBox = (box) => {
-      if (!box || box.dataset.photoDone === "1") return;
-      const src = photos[photoIndex % photos.length];
-      photoIndex += 1;
-
-      box.querySelectorAll("canvas, svg").forEach((el) => {
-        el.style.display = "none";
-      });
-      Array.from(box.children).forEach((child) => {
-        if (child.tagName !== "IMG" && /MEMORY\s*0?[1-5]|upload foto/i.test(child.textContent || "")) {
-          child.style.display = "none";
-        }
-      });
-
-      let img = box.querySelector("img");
-      if (!img) {
-        img = document.createElement("img");
-        img.alt = `Memory ${photoIndex}`;
-        box.prepend(img);
-      }
-      img.src = src;
-      img.style.width = "100%";
-      img.style.height = "100%";
-      img.style.objectFit = "cover";
-      img.style.display = "block";
-      box.dataset.photoDone = "1";
-    };
-
-    const runOnce = () => {
-      const labels = Array.from(document.querySelectorAll("*")).filter(
-        (el) => el.children.length === 0 && /MEMORY\s*0?[1-5]/i.test((el.textContent || "").trim())
+    const fillSlots = () => {
+      const cards = Array.from(
+        document.querySelectorAll(".polaroid-card, .memory-card, .polaroid, [data-memory]")
       );
 
-      if (labels.length) {
-        labels.forEach((lbl) => {
-          const box = lbl.parentElement && lbl.parentElement.closest("div") ? lbl.parentElement : lbl;
-          injectIntoBox(box);
-        });
-      }
+      const targets = cards.length
+        ? cards
+        : Array.from(document.querySelectorAll("*")).filter(
+            (el) =>
+              el.children.length === 0 &&
+              /MEMORY\s*0?[1-5]/i.test((el.textContent || "").trim())
+          );
 
-      document.querySelectorAll("img").forEach((img, i) => {
-        if (!img.getAttribute("src") || img.naturalWidth === 0) {
-          img.src = photos[i % photos.length];
-          img.style.display = "block";
+      targets.slice(0, 5).forEach((target, idx) => {
+        const src = photos[idx];
+        const card = target.matches(".polaroid-card, .memory-card, .polaroid, [data-memory]")
+          ? target
+          : target.closest(".polaroid-card, .memory-card, .polaroid, [data-memory]") ||
+            target.parentElement;
+        if (!card) return;
+
+        const existingImg = card.querySelector("img");
+        if (existingImg && idx === 0 && existingImg.complete && existingImg.naturalWidth > 0) {
+          return;
+        }
+
+        card.querySelectorAll("canvas, svg").forEach((el) => {
+          el.style.display = "none";
+        });
+
+        Array.from(card.children).forEach((child) => {
+          if (
+            child !== existingImg &&
+            child.tagName !== "IMG" &&
+            !/caption|text|label|desc|footer|title/i.test(child.className || "") &&
+            /MEMORY\s*0?[1-5]|upload foto/i.test(child.textContent || "")
+          ) {
+            child.style.display = "none";
+          }
+        });
+
+        const img = existingImg || document.createElement("img");
+        img.src = src;
+        img.alt = `Memory 0${idx + 1}`;
+        img.style.width = "100%";
+        img.style.aspectRatio = "1 / 1";
+        img.style.objectFit = "cover";
+        img.style.borderRadius = "12px";
+        img.style.display = "block";
+
+        if (!existingImg) {
+          card.prepend(img);
         }
       });
     };
 
-    runOnce();
-    setTimeout(runOnce, 600);
+    fillSlots();
+    setTimeout(fillSlots, 500);
   };
 </script>
 </body>
