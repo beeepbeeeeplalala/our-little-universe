@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OUR LITTLE UNIVERSE — For Bhanu Kresna</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Orbitron (Futuristik), Space Grotesk (HUD), Plus Jakarta Sans (Surat hangat) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#050714',
+            cosmic: '#1E1240',
+            purpleglow: '#6C2BD9',
+            electric: '#00D4FF',
+            maroon: '#7B1E3B',
+            crimson: '#C82855',
+            gold: '#F5C451',
+          },
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            space: ['Space Grotesk', 'sans-serif'],
+            jakarta: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-navy: #050714;
+      --accent-blue: #00D4FF;
+      --accent-purple: #6C2BD9;
+      --accent-gold: #F5C451;
+      --accent-crimson: #C82855;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-navy);
+      color: #f4f6ff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Fullscreen starfield canvas */
+    #space-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle nebula glow overlays */
+    .nebula-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 25%, rgba(108, 43, 217, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(200, 40, 85, 0.18) 0%, transparent 42%),
+        radial-gradient(circle at 75% 80%, rgba(0, 212, 255, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 25% 85%, rgba(245, 196, 81, 0.10) 0%, transparent 40%);
+    }
+
+    /* Main app wrapper */
+    #app {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Glassmorphism Hologram Panel */
+    .holo-panel {
+      background: linear-gradient(145deg, rgba(16, 20, 48, 0.78), rgba(30, 18, 64, 0.62));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(0, 212, 255, 0.28);
+      box-shadow:
+        0 0 30px rgba(0, 212, 255, 0.12),
+        inset 0 0 24px rgba(108, 43, 217, 0.14);
+    }
+
+    .holo-panel-gold {
+      background: linear-gradient(145deg, rgba(20, 16, 44, 0.85), rgba(48, 22, 54, 0.72));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(245, 196, 81, 0.45);
+      box-shadow:
+        0 0 36px rgba(245, 196, 81, 0.18),
+        inset 0 0 24px rgba(245, 196, 81, 0.08);
+    }
+
+    /* Glow buttons */
+    .btn-cosmic {
+      position: relative;
+      background: linear-gradient(90deg, #6C2BD9 0%, #C82855 50%, #F5C451 100%);
+      background-size: 200% auto;
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 24px rgba(200, 40, 85, 0.45), 0 0 40px rgba(0, 212, 255, 0.2);
+      transition: all 0.35s ease;
+      cursor: pointer;
+    }
+
+    .btn-cosmic:hover {
+      background-position: right center;
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 32px rgba(245, 196, 81, 0.55), 0 0 50px rgba(0, 212, 255, 0.35);
+    }
+
+    .btn-cosmic:active {
+      transform: scale(0.98);
+    }
+
+    .btn-holo {
+      background: rgba(0, 212, 255, 0.12);
+      border: 1px solid rgba(0, 212, 255, 0.5);
+      color: #E0F8FF;
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 0.05em;
+      transition: all 0.28s ease;
+      cursor: pointer;
+    }
+
+    .btn-holo:hover {
+      background: rgba(0, 212, 255, 0.25);
+      box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+      transform: translateY(-1px);
+    }
+
+    /* Section transitions */
+    .stage {
+      display: none;
+      opacity: 0;
+      transform: translateY(20px) scale(0.98);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Floating animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-14px) rotate(1.5deg); }
+    }
+
+    @keyframes floatReverse {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(12px) rotate(-1.5deg); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 12px rgba(0, 212, 255, 0.5)); }
+      50% { filter: drop-shadow(0 0 28px rgba(245, 196, 81, 0.75)); }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.65; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.22); }
+    }
+
+    .animate-float { animation: floatSlow 5.5s ease-in-out infinite; }
+    .animate-float-rev { animation: floatReverse 6.2s ease-in-out infinite; }
+    .animate-pulse-glow { animation: pulseGlow 3.2s ease-in-out infinite; }
+    .animate-spin-slow { animation: spinSlow 24s linear infinite; }
+    .animate-twinkle { animation: twinkle 2.8s ease-in-out infinite; }
+
+    /* Rocket launch overlay */
+    #warp-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(0, 212, 255, 0.12) 0%, rgba(5, 7, 20, 0.75) 100%);
+    }
+
+    #warp-overlay.show {
+      display: flex;
+    }
+
+    @keyframes rocketFly {
+      0% { transform: translate(-45vw, 35vh) rotate(-35deg) scale(0.7); opacity: 0; }
+      20% { opacity: 1; }
+      75% { opacity: 1; transform: translate(0, 0) rotate(-35deg) scale(1.15); }
+      100% { transform: translate(55vw, -45vh) rotate(-35deg) scale(1.4); opacity: 0; }
+    }
+
+    .rocket-animate {
+      animation: rocketFly 1.9s cubic-bezier(0.32, 0.01, 0.25, 1) forwards;
+    }
+
+    /* Polaroid Cards */
+    .polaroid {
+      background: linear-gradient(180deg, #f8f9ff 0%, #eaeeff 100%);
+      color: #161830;
+      padding: 12px 12px 22px 12px;
+      border-radius: 10px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.55), 0 0 22px rgba(0, 212, 255, 0.18);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s ease;
+      position: relative;
+    }
+
+    .polaroid:hover {
+      transform: translateY(-10px) scale(1.04) rotate(0deg) !important;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65), 0 0 32px rgba(245, 196, 81, 0.45);
+      z-index: 20;
+    }
+
+    /* Paper unfold animation */
+    @keyframes unfoldPaper {
+      0% { opacity: 0; transform: scaleY(0.15) translateY(-30px); }
+      60% { opacity: 1; transform: scaleY(1.03) translateY(0); }
+      100% { opacity: 1; transform: scaleY(1) translateY(0); }
+    }
+
+    .unfold-letter {
+      transform-origin: top center;
+      animation: unfoldPaper 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Planet spheres */
+    .planet-btn {
+      position: relative;
+      transition: transform 0.35s ease, filter 0.35s ease;
+      cursor: pointer;
+    }
+
+    .planet-btn:hover {
+      transform: scale(1.08) translateY(-6px);
+      filter: drop-shadow(0 0 26px rgba(245, 196, 81, 0.6));
+    }
+
+    .planet-sphere {
+      border-radius: 50%;
+      position: relative;
+      box-shadow: inset -18px -18px 34px rgba(5, 7, 20, 0.65), 0 0 32px rgba(0, 212, 255, 0.3);
+    }
+
+    .planet-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 145%;
+      height: 36%;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) rotate(-18deg);
+      border: 6px solid rgba(245, 196, 81, 0.55);
+      border-top-color: rgba(245, 196, 81, 0.15);
+      pointer-events: none;
+    }
+
+    /* Custom Scrollbar for Letters */
+    .letter-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .letter-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 99px;
+    }
+    .letter-scroll::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #00D4FF, #6C2BD9);
+      border-radius: 99px;
+    }
+
+    /* Glow text */
+    .text-glow-blue {
+      text-shadow: 0 0 18px rgba(0, 212, 255, 0.65), 0 0 38px rgba(0, 212, 255, 0.3);
+    }
+    .text-glow-gold {
+      text-shadow: 0 0 20px rgba(245, 196, 81, 0.75), 0 0 42px rgba(200, 40, 85, 0.45);
+    }
+
+    /* Modal backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(5, 7, 20, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.28s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Confetti particles */
+    .confetti-piece {
+      position: fixed;
+      pointer-events: none;
+      z-index: 95;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body class="bg-navy text-white selection:bg-electric/30 selection:text-gold">
+
+  <!-- Animated Starfield & Fireworks Canvas -->
+  <canvas id="space-canvas"></canvas>
+  <div class="nebula-bg"></div>
+
+  <!-- Warp Speed Rocket Transition Overlay -->
+  <div id="warp-overlay">
+    <div id="rocket-container" class="flex flex-col items-center">
+      <!-- Estetik SVG Spaceship -->
+      <svg width="160" height="160" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-[0_0_25px_rgba(0,212,255,0.9)]">
+        <!-- Flame -->
+        <path d="M100 155 C85 170 90 190 100 198 C110 190 115 170 100 155 Z" fill="url(#flameGrad)" />
+        <path d="M100 155 C92 166 95 178 100 184 C105 178 108 166 100 155 Z" fill="#FFF7C2" />
+        <!-- Wings -->
+        <path d="M68 122 L38 148 L72 146 Z" fill="#C82855" stroke="#F5C451" stroke-width="2" />
+        <path d="M132 122 L162 148 L128 146 Z" fill="#C82855" stroke="#F5C451" stroke-width="2" />
+        <!-- Body -->
+        <path d="M100 20 C124 55 135 95 132 148 L68 148 C65 95 76 55 100 20 Z" fill="url(#shipGrad)" stroke="#00D4FF" stroke-width="2.5" />
+        <!-- Cockpit Window -->
+        <circle cx="100" cy="82" r="18" fill="#050714" stroke="#F5C451" stroke-width="3" />
+        <circle cx="100" cy="82" r="13" fill="url(#glassGrad)" />
+        <ellipse cx="94" cy="76" rx="4" ry="2.5" transform="rotate(-30 94 76)" fill="white" fill-opacity="0.7" />
+        <!-- Stripe -->
+        <rect x="86" y="114" width="28" height="8" rx="4" fill="#F5C451" />
+        <defs>
+          <linearGradient id="flameGrad" x1="100" y1="155" x2="100" y2="198" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#00D4FF" />
+            <stop offset="0.5" stop-color="#F5C451" />
+            <stop offset="1" stop-color="#C82855" />
+          </linearGradient>
+          <linearGradient id="shipGrad" x1="100" y1="20" x2="100" y2="148" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#EEF4FF" />
+            <stop offset="0.6" stop-color="#96A8D8" />
+            <stop offset="1" stop-color="#3C2570" />
+          </linearGradient>
+          <linearGradient id="glassGrad" x1="87" y1="69" x2="113" y2="95" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#00D4FF" />
+            <stop offset="1" stop-color="#6C2BD9" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <p class="font-orbitron text-electric text-sm md:text-base tracking-widest mt-2 text-glow-blue animate-pulse">ENTERING WARP SPEED...</p>
+    </div>
+  </div>
+
+  <!-- App Container -->
+  <div id="app">
+
+    <!-- TOP HUD (Transparent Cockpit Bar) -->
+    <header class="sticky top-0 z-40 w-full px-3 sm:px-6 pt-3 pb-2">
+      <div class="max-w-5xl mx-auto holo-panel rounded-2xl px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <!-- Brand -->
+        <button onclick="goToStage(0)" class="flex items-center gap-2 text-left group cursor-pointer">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purpleglow via-crimson to-gold flex items-center justify-center shadow-[0_0_14px_rgba(245,196,81,0.5)]">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="5" fill="#050714" stroke="#F5C451" stroke-width="2" />
+              <ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(-22 12 12)" stroke="#00D4FF" stroke-width="1.8" />
+            </svg>
+          </div>
+          <div class="hidden sm:block leading-tight">
+            <div class="font-orbitron text-[11px] font-bold tracking-wider text-gold">OUR LITTLE UNIVERSE</div>
+            <div class="font-space text-[10px] text-cyan-200/80 italic">A little universe, made just for you.</div>
+          </div>
+        </button>
+
+        <!-- Mission Progress Bar & Step Dots -->
+        <div class="flex-1 max-w-xs sm:max-w-sm mx-2 flex flex-col gap-1">
+          <div class="flex items-center justify-between text-[10px] font-orbitron tracking-wider">
+            <span id="hud-mission-label" class="text-electric">TRANSMISSION</span>
+            <span id="hud-progress-text" class="text-gold">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden border border-white/15">
+            <div id="hud-progress-bar" class="h-full rounded-full bg-gradient-to-r from-electric via-purpleglow to-gold transition-all duration-700" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between px-0.5 pt-0.5" id="hud-nav-dots">
+            <!-- Generated by JS -->
+          </div>
+        </div>
+
+        <!-- Audio Control -->
+        <div class="flex items-center gap-2">
+          <button id="music-toggle-btn" onclick="toggleMusic()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-electric/20 border border-electric/40 text-electric text-[11px] font-orbitron transition-all cursor-pointer">
+            <span id="music-icon">🔇</span>
+            <span id="music-label" class="hidden sm:inline">PLAY</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT STAGES -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-center">
+
+      <!-- ============================================ -->
+      <!-- STAGE 0: HALAMAN PEMBUKA (INCOMING TRANSMISSION) -->
+      <!-- ============================================ -->
+      <section id="stage-0" class="stage active flex-col items-center text-center py-6 sm:py-12">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-crimson/25 border border-crimson/60 text-gold font-orbitron text-[11px] tracking-[0.2em] mb-6 animate-pulse">
+          <span class="w-2 h-2 rounded-full bg-gold"></span>
+          INCOMING TRANSMISSION...
+        </div>
+
+        <h1 class="font-orbitron font-black text-3xl sm:text-5xl md:text-6xl tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-electric via-white to-gold text-glow-blue mb-3">
+          OUR LITTLE UNIVERSE
+        </h1>
+        <p class="font-space italic text-cyan-200/80 text-sm sm:text-base mb-8">
+          A little universe, made just for you.
+        </p>
+
+        <!-- Hologram Transmission Box -->
+        <div class="holo-panel rounded-3xl p-6 sm:p-9 max-w-2xl w-full text-left sm:text-center relative overflow-hidden mb-8">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-electric to-transparent opacity-70"></div>
+          <div class="font-jakarta text-base sm:text-lg leading-relaxed space-y-4 text-slate-100">
+            <p id="intro-line-1" class="font-orbitron text-gold text-xl sm:text-2xl font-bold tracking-wide text-glow-gold"></p>
+            <p id="intro-line-2" class="text-slate-100/95 min-h-[1.5em]"></p>
+            <p id="intro-line-3" class="text-cyan-100/90 min-h-[1.5em]"></p>
+          </div>
+          <div class="mt-6 flex items-center justify-center gap-2 text-[11px] font-space text-cyan-300/70">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-electric animate-ping"></span>
+            SENDER: ARIANNA • TARGET: BHANU KRESNA
+          </div>
+        </div>
+
+        <button onclick="startAdventure()" class="btn-cosmic px-7 sm:px-10 py-4 rounded-2xl text-sm sm:text-base flex items-center gap-3">
+          <span>MULAI PETUALANGANNN!!</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </button>
+        <p class="mt-3 text-xs text-slate-400 font-space">Tip: nyalain musik di kanan atas biar makin kerasa vibes luar angkasanya ✨</p>
+      </section>
+
+      <!-- ============================================ -->
+      <!-- STAGE 1: MISI 1 — PESAN DARI BUMI -->
+      <!-- ============================================ -->
+      <section id="stage-1" class="stage flex-col items-center text-center py-4 sm:py-8">
+        <span class="font-orbitron text-xs tracking-[0.25em] text-electric mb-2">MISI PERTAMA</span>
+        <h2 class="font-orbitron font-bold text-2xl sm:text-4xl text-gold text-glow-gold mb-2">PESAN DARI BUMI</h2>
+        <p class="text-sm sm:text-base text-slate-300 mb-6 font-space">Ada kapsul luar angkasa melayang nih — ketuk buat buka isinya!</p>
+
+        <!-- Floating Space Capsule -->
+        <div id="capsule-wrapper" class="relative flex flex-col items-center my-2">
+          <button onclick="openCapsule()" class="group relative cursor-pointer focus:outline-none animate-float animate-pulse-glow" aria-label="Buka kapsul">
+            <svg width="160" height="160" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="transition-transform duration-300 group-hover:scale-105">
+              <!-- Outer Aura -->
+              <circle cx="100" cy="100" r="78" fill="url(#capsuleAura)" opacity="0.35" />
+              <!-- Capsule Body -->
+              <rect x="42" y="62" width="116" height="76" rx="38" fill="url(#capsuleMetal)" stroke="#00D4FF" stroke-width="3" />
+              <!-- Glowing Center Seam -->
+              <line x1="100" y1="62" x2="100" y2="138" stroke="#F5C451" stroke-width="4" stroke-dasharray="6 4" />
+              <!-- Heart / Signal Light -->
+              <circle cx="72" cy="100" r="14" fill="#050714" stroke="#00D4FF" stroke-width="2.5" />
+              <circle cx="72" cy="100" r="6" fill="#00D4FF" class="animate-pulse" />
+              <circle cx="128" cy="100" r="14" fill="#050714" stroke="#F5C451" stroke-width="2.5" />
+              <path d="M128 94 C126 91 121 92 121 97 C121 102 128 106 128 106 C128 106 135 102 135 97 C135 92 130 91 128 94 Z" fill="#C82855" />
+              <!-- Antennas -->
+              <line x1="55" y1="68" x2="40" y2="42" stroke="#F5C451" stroke-width="2.5" />
+              <circle cx="40" cy="42" r="4" fill="#F5C451" />
+              <line x1="145" y1="68" x2="160" y2="42" stroke="#00D4FF" stroke-width="2.5" />
+              <circle cx="160" cy="42" r="4" fill="#00D4FF" />
+              <defs>
+                <radialGradient id="capsuleAura" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(100 100) scale(78)">
+                  <stop stop-color="#00D4FF" />
+                  <stop offset="1" stop-color="#00D4FF" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="capsuleMetal" x1="42" y1="62" x2="158" y2="138" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#2D2364" />
+                  <stop offset="0.5" stop-color="#1A133C" />
+                  <stop offset="1" stop-color="#531A38" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="mt-2 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-electric/15 border border-electric/50 text-xs font-orbitron text-electric">
+              Ketuk kapsul untuk membuka pesan dari Bumi
+            </div>
+          </button>
+        </div>
+
+        <!-- Digital Letter (Hidden until capsule clicked) -->
+        <div id="mission1-letter" class="hidden w-full max-w-2xl mt-4">
+          <div class="unfold-letter holo-panel-gold rounded-3xl p-6 sm:p-9 text-left relative">
+            <div class="flex items-center justify-between border-b border-gold/25 pb-3 mb-5">
+              <div class="font-orbitron text-xs tracking-widest text-gold">TRANSMISSION #001 • EARTH</div>
+              <div class="text-xs font-space text-cyan-200/75">2026 → 2027</div>
+            </div>
+            <div class="font-jakarta text-sm sm:text-base leading-relaxed space-y-4 text-slate-100">
+              <p class="font-bold text-gold text-lg">haiii KRESNAAA!!!</p>
+              <p>gimanaaa?? kaget gaa tiba-tibaaa dapet pesan dari luar angkasaaa HAHAHAHA.</p>
+              <p>jadiii, sebelum tahun iniii berakhir, aku mau ngajak kamu buat jalan-jalan sebentarr. bukan jalan-jalan beneran sihhh, tapii kitaa bakal menjelajahi beberapa kenangan yang udah kita buat selama tahun 2026 iniii.</p>
+              <p>aku sebenernya bingung mau mulai dari manaaa, soalnya ada banyaaak banget hal yang pengen aku ceritain ke kamuuu.</p>
+              <p>tapi satu hal yang pasti, aku senenggg banget karena tahun ini aku bisa kenal sama kamuuu. dari yang awalnya cuma saling tauu, sampai akhirnya bisa jadi dua orang yang punya banyak cerita bersamaaa.</p>
+              <p class="font-semibold text-electric text-base sm:text-lg">jadiii, selamat datang di little universe kitaaa!!!!</p>
+            </div>
+          </div>
+
+          <div class="mt-8 flex justify-center">
+            <button onclick="goToStage(2)" class="btn-cosmic px-7 py-3.5 rounded-2xl text-xs sm:text-sm">
+              LANJUT KE MISI KEDUA →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <!-- STAGE 2: MISI 2 — OUR LITTLE UNIVERSE (POLAROID) -->
+      <!-- ============================================ -->
+      <section id="stage-2" class="stage flex-col items-center text-center py-4 sm:py-8">
+        <span class="font-orbitron text-xs tracking-[0.25em] text-electric mb-2">MISI KEDUA</span>
+        <h2 class="font-orbitron font-bold text-2xl sm:text-4xl text-gold text-glow-gold mb-2">OUR LITTLE UNIVERSE</h2>
+        <p class="text-sm sm:text-base text-slate-200 font-space mb-2">iniii diaaa kumpulan potongan kecil dari cerita kitaaa.</p>
+        <p class="text-xs text-cyan-200/75 mb-8">Ketuk foto untuk memperbesar • Ketuk ikon 📷 untuk ganti dengan foto asli kalian!</p>
+
+        <!-- Polaroid Grid -->
+        <div id="polaroid-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 w-full max-w-4xl items-center justify-items-center mb-10">
+          <!-- Dynamically populated by JS -->
+        </div>
+
+        <button onclick="goToStage(3)" class="btn-cosmic px-7 py-3.5 rounded-2xl text-xs sm:text-sm">
+          LANJUT KE MISI KETIGA →
+        </button>
+      </section>
+
+      <!-- ============================================ -->
+      <!-- STAGE 3: MISI 3 — PLANET OF MEMORIES -->
+      <!-- ============================================ -->
+      <section id="stage-3" class="stage flex-col items-center text-center py-4 sm:py-8">
+        <span class="font-orbitron text-xs tracking-[0.25em] text-electric mb-2">MISI KETIGA</span>
+        <h2 class="font-orbitron font-bold text-2xl sm:text-4xl text-gold text-glow-gold mb-2">PLANET OF MEMORIES</h2>
+        <p class="text-sm sm:text-base text-slate-300 font-space mb-8">Ketuk keempat planet di bawah buat baca cerita kita selama 2026! (Psst... ada angka tersembunyi di salah satu planet 👀)</p>
+
+        <!-- 4 Interactive Planets -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 w-full max-w-4xl mb-10">
+          <!-- Planet September -->
+          <div class="flex flex-col items-center">
+            <div onclick="openPlanet('sep')" class="planet-btn animate-float w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center relative">
+              <div class="planet-sphere w-28 h-28 sm:w-32 sm:h-32" style="background: radial-gradient(circle at 30% 30%, #00D4FF 0%, #3E23A5 55%, #0B0D2C 100%);"></div>
+              <div class="planet-ring" style="border-color: rgba(0, 212, 255, 0.65); border-top-color: rgba(0,212,255,0.12);"></div>
+              <!-- EASTER EGG 28 -->
+              <span onclick="event.stopPropagation(); triggerEasterEgg28()" title="Klik angka ini!" class="absolute top-6 right-5 text-[11px] font-orbitron font-bold text-gold/80 hover:text-gold hover:scale-125 transition-all cursor-pointer select-none px-1 rounded bg-black/20">28</span>
+              <span id="badge-sep" class="hidden absolute -top-1 -right-1 w-7 h-7 rounded-full bg-gold text-navy font-bold text-sm flex items-center justify-center shadow-[0_0_12px_rgba(245,196,81,0.8)]">✓</span>
+            </div>
+            <div class="mt-3 font-orbitron text-xs sm:text-sm font-bold text-electric">SEPTEMBER</div>
+            <div class="text-[11px] text-slate-300 font-space">Where It All Began</div>
+          </div>
+
+          <!-- Planet October -->
+          <div class="flex flex-col items-center">
+            <div onclick="openPlanet('oct')" class="planet-btn animate-float-rev w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center relative">
+              <div class="planet-sphere w-28 h-28 sm:w-32 sm:h-32" style="background: radial-gradient(circle at 30% 30%, #F5C451 0%, #C82855 58%, #2E0922 100%); box-shadow: inset -18px -18px 34px rgba(5,7,20,0.6), 0 0 32px rgba(245,196,81,0.35);"></div>
+              <span id="badge-oct" class="hidden absolute -top-1 -right-1 w-7 h-7 rounded-full bg-gold text-navy font-bold text-sm flex items-center justify-center shadow-[0_0_12px_rgba(245,196,81,0.8)]">✓</span>
+            </div>
+            <div class="mt-3 font-orbitron text-xs sm:text-sm font-bold text-gold">OCTOBER</div>
+            <div class="text-[11px] text-slate-300 font-space">Little Things, Big Meanings</div>
+          </div>
+
+          <!-- Planet November -->
+          <div class="flex flex-col items-center">
+            <div onclick="openPlanet('nov')" class="planet-btn animate-float w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center relative">
+              <div class="planet-sphere w-28 h-28 sm:w-32 sm:h-32" style="background: radial-gradient(circle at 30% 30%, #B46BFF 0%, #6C2BD9 52%, #130B2E 100%); box-shadow: inset -18px -18px 34px rgba(5,7,20,0.65), 0 0 32px rgba(108,43,217,0.4);"></div>
+              <div class="planet-ring" style="border-color: rgba(245, 196, 81, 0.55); transform: translate(-50%, -50%) rotate(16deg);"></div>
+              <span id="badge-nov" class="hidden absolute -top-1 -right-1 w-7 h-7 rounded-full bg-gold text-navy font-bold text-sm flex items-center justify-center shadow-[0_0_12px_rgba(245,196,81,0.8)]">✓</span>
+            </div>
+            <div class="mt-3 font-orbitron text-xs sm:text-sm font-bold text-purple-300">NOVEMBER</div>
+            <div class="text-[11px] text-slate-300 font-space">More Than Just Memories</div>
+          </div>
+
+          <!-- Planet December -->
+          <div class="flex flex-col items-center">
+            <div onclick="openPlanet('dec')" class="planet-btn animate-float-rev w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center relative">
+              <div class="planet-sphere w-28 h-28 sm:w-32 sm:h-32" style="background: radial-gradient(circle at 30% 30%, #E0F8FF 0%, #00D4FF 35%, #7B1E3B 85%, #12081E 100%); box-shadow: inset -18px -18px 34px rgba(5,7,20,0.55), 0 0 35px rgba(0,212,255,0.45);"></div>
+              <span id="badge-dec" class="hidden absolute -top-1 -right-1 w-7 h-7 rounded-full bg-gold text-navy font-bold text-sm flex items-center justify-center shadow-[0_0_12px_rgba(245,196,81,0.8)]">✓</span>
+            </div>
+            <div class="mt-3 font-orbitron text-xs sm:text-sm font-bold text-cyan-200">DECEMBER</div>
+            <div class="text-[11px] text-slate-300 font-space">Until The Last Star</div>
+          </div>
+        </div>
+
+        <p id="planets-status" class="text-xs font-orbitron text-gold/80 mb-6">0 / 4 Planet Dijelajahi</p>
+
+        <button onclick="goToStage(4)" class="btn-cosmic px-7 py-3.5 rounded-2xl text-xs sm:text-sm">
+          LANJUT KE MISI KEEMPAT →
+        </button>
+      </section>
+
+      <!-- ============================================ -->
+      <!-- STAGE 4: MISI 4 — THE GUARDIANS' MESSAGE -->
+      <!-- ============================================ -->
+      <section id="stage-4" class="stage flex-col items-center text-center py-4 sm:py-8">
+        <span class="font-orbitron text-xs tracking-[0.25em] text-electric mb-2">MISI KEEMPAT</span>
+        <h2 class="font-orbitron font-bold text-2xl sm:text-4xl text-gold text-glow-gold mb-2">THE GUARDIANS' MESSAGE</h2>
+        <p class="text-sm sm:text-base text-slate-300 font-space mb-8">Para penjaga galaksi punya pesan spesial buat kamu, Kresna. Ketuk tiap karakter!</p>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 w-full max-w-4xl mb-10">
+          <!-- Star-Lord -->
+          <button onclick="openGuardian('starlord')" class="holo-panel rounded-2xl p-5 flex flex-col items-center gap-3 hover:border-gold hover:scale-105 transition-all cursor-pointer group">
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-crimson/40 to-gold/30 border border-gold/40 flex items-center justify-center group-hover:shadow-[0_0_24px_rgba(245,196,81,0.5)] transition-all">
+              <!-- Retro Cassette / Star-Lord SVG -->
+              <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+                <rect x="6" y="14" width="52" height="36" rx="6" fill="#1E1240" stroke="#F5C451" stroke-width="3"/>
+                <rect x="14" y="22" width="36" height="14" rx="3" fill="#C82855"/>
+                <circle cx="24" cy="29" r="4" fill="#F5C451"/>
+                <circle cx="40" cy="29" r="4" fill="#F5C451"/>
+                <rect x="20" y="42" width="24" height="5" rx="2" fill="#00D4FF"/>
+              </svg>
+            </div>
+            <div class="font-orbitron text-sm font-bold text-gold">STAR-LORD</div>
+            <div class="text-[11px] font-space text-cyan-200/75">Ketuk untuk pesan</div>
+          </button>
+
+          <!-- Rocket -->
+          <button onclick="openGuardian('rocket')" class="holo-panel rounded-2xl p-5 flex flex-col items-center gap-3 hover:border-electric hover:scale-105 transition-all cursor-pointer group">
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-electric/30 to-purpleglow/40 border border-electric/40 flex items-center justify-center group-hover:shadow-[0_0_24px_rgba(0,212,255,0.5)] transition-all">
+              <!-- Wrench & Spark / Rocket SVG -->
+              <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+                <path d="M20 44L40 24" stroke="#00D4FF" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="44" cy="20" r="8" stroke="#F5C451" stroke-width="3" fill="#1E1240"/>
+                <path d="M16 48L24 40" stroke="#C82855" stroke-width="6" stroke-linecap="round"/>
+                <path d="M18 16L21 22L27 23L22 27L23 33L18 30L13 33L14 27L9 23L15 22L18 16Z" fill="#F5C451"/>
+              </svg>
+            </div>
+            <div class="font-orbitron text-sm font-bold text-electric">ROCKET</div>
+            <div class="text-[11px] font-space text-cyan-200/75">Ketuk untuk pesan</div>
+          </button>
+
+          <!-- Groot -->
+          <button onclick="openGuardian('groot')" class="holo-panel rounded-2xl p-5 flex flex-col items-center gap-3 hover:border-emerald-400 hover:scale-105 transition-all cursor-pointer group">
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500/25 to-gold/25 border border-emerald-400/40 flex items-center justify-center group-hover:shadow-[0_0_24px_rgba(52,211,153,0.45)] transition-all">
+              <!-- Glowing Sprout / Groot SVG -->
+              <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+                <path d="M32 52V28" stroke="#A67C52" stroke-width="5" stroke-linecap="round"/>
+                <path d="M32 30C20 30 14 20 18 12C26 12 32 20 32 30Z" fill="#34D399" stroke="#F5C451" stroke-width="1.5"/>
+                <path d="M32 26C44 26 50 16 46 8C38 8 32 16 32 26Z" fill="#10B981" stroke="#F5C451" stroke-width="1.5"/>
+                <rect x="20" y="48" width="24" height="8" rx="3" fill="#7B1E3B" stroke="#F5C451" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="font-orbitron text-sm font-bold text-emerald-300">GROOT</div>
+            <div class="text-[11px] font-space text-cyan-200/75">Ketuk untuk pesan</div>
+          </button>
+
+          <!-- Drax -->
+          <button onclick="openGuardian('drax')" class="holo-panel rounded-2xl p-5 flex flex-col items-center gap-3 hover:border-crimson hover:scale-105 transition-all cursor-pointer group">
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-crimson/35 to-purpleglow/35 border border-crimson/50 flex items-center justify-center group-hover:shadow-[0_0_24px_rgba(200,40,85,0.5)] transition-all">
+              <!-- Cosmic Shield / Drax SVG -->
+              <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+                <path d="M32 8L52 16V32C52 45 43 52 32 56C21 52 12 45 12 32V16L32 8Z" fill="#1E1240" stroke="#C82855" stroke-width="3"/>
+                <path d="M23 32L32 20L41 32L32 44L23 32Z" fill="#F5C451" opacity="0.9"/>
+              </svg>
+            </div>
+            <div class="font-orbitron text-sm font-bold text-rose-300">DRAX</div>
+            <div class="text-[11px] font-space text-cyan-200/75">Ketuk untuk pesan</div>
+          </button>
+        </div>
+
+        <button onclick="goToStage(5)" class="btn-cosmic px-7 py-3.5 rounded-2xl text-xs sm:text-sm">
+          LANJUT KE MISI KELIMA →
+        </button>
+      </section>
+
+      <!-- ============================================ -->
+      <!-- STAGE 5: MISI 5 — SECRET MESSAGE -->
+      <!-- ============================================ -->
+      <section id="stage-5" class="stage flex-col items-center text-center py-4 sm:py-8">
+        <span class="font-orbitron text-xs tracking-[0.25em] text-electric mb-2">MISI KELIMA</span>
+        <h2 class="font-orbitron font-bold text-2xl sm:text-4xl text-gold text-glow-gold mb-2">SECRET MESSAGE</h2>
+        <p class="text-sm sm:text-base text-slate-300 font-space mb-6">Ada planet misterius kecil di sini... coba ketuk deh!</p>
+
+        <!-- Step A: Mysterious Question Planet -->
+        <div id="secret-planet-box" class="flex flex-col items-center">
+          <button onclick="revealGiftBox()" class="planet-btn animate-float relative w-36 h-36 flex items-center justify-center cursor-pointer">
+            <div class="planet-sphere w-32 h-32 flex items-center justify-center" style="background: radial-gradient(circle at 30% 30%, #F5C451 0%, #6C2BD9 55%, #120826 100%); box-shadow: 0 0 40px rgba(245, 196, 81, 0.45);">
+              <span class="font-orbitron font-black text-5xl text-white drop-shadow-[0_0_12px_rgba(0,0,0,0.8)] animate-spin-slow">?</span>
+            </div>
+          </button>
+          <p class="mt-4 font-orbitron text-xs text-electric tracking-widest animate-pulse">KETUK PLANET MISTERIUS</p>
+        </div>
+
+        <!-- Step B: Space Gift Box -->
+        <div id="secret-gift-box" class="hidden flex-col items-center mt-2">
+          <div class="holo-panel rounded-2xl px-5 py-3 mb-5 max-w-md">
+            <p class="font-bold text-gold text-base">ehhh, masih ada satu lagiii!!</p>
+            <p class="text-sm text-slate-200 mt-1">aku sebenernya nyimpen sesuatu buat kamuuu. coba buka dehhh hehe.</p>
+          </div>
+          <button onclick="openSecretGift()" class="cursor-pointer animate-float hover:scale-110 transition-transform" aria-label="Buka kotak hadiah">
+            <svg width="140" height="140" viewBox="0 0 160 160" fill="none" class="drop-shadow-[0_0_24px_rgba(245,196,81,0.65)]">
+              <!-- Box -->
+              <rect x="28" y="64" width="104" height="72" rx="10" fill="url(#giftGrad)" stroke="#F5C451" stroke-width="3" />
+              <!-- Lid -->
+              <rect x="20" y="44" width="120" height="24" rx="6" fill="#C82855" stroke="#F5C451" stroke-width="3" />
+              <!-- Ribbon Vertical -->
+              <rect x="70" y="44" width="20" height="92" fill="#F5C451" />
+              <!-- Bow -->
+              <path d="M80 44 C64 20 42 26 52 44 Z" fill="#F5C451" />
+              <path d="M80 44 C96 20 118 26 108 44 Z" fill="#F5C451" />
+              <circle cx="80" cy="44" r="7" fill="#00D4FF" />
+              <defs>
+                <linearGradient id="giftGrad" x1="28" y1="64" x2="132" y2="136" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#6C2BD9" />
+                  <stop offset="1" stop-color="#1E1240" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="mt-2 font-orbitron text-xs text-gold tracking-widest">KETUK KOTAK HADIAH</div>
+          </button>
+        </div>
+
+        <!-- Step C: Secret Message Revealed -->
+        <div id="secret-message-card" class="hidden w-full max-w-2xl mt-2">
+          <div class="unfold-letter holo-panel-gold rounded-3xl p-6 sm:p-9 text-left">
+            <div class="font-orbitron text-xs tracking-widest text-gold mb-4">★ SECRET MESSAGE UNLOCKED</div>
+            <div class="font-jakarta text-sm sm:text-base leading-relaxed space-y-4 text-slate-100">
+              <p class="font-bold text-electric text-lg">HAHAHAHA ketemuuu juga sama pesan rahasianyaaa!!</p>
+              <p>aku cuma mau bilang kalau aku suka banget sama segala hal kecil tentang kamuuu. mulai dari senyum kamu, cara kamu bercanda, kebiasaan kamu main kartu, main gitar, basket, sampai cerita-cerita random yang kadang nggak ada habisnyaaa.</p>
+              <p>dan satu hal lagiii, jangan pernah ngerasa kalau kamu harus selalu jadi orang yang sempurna di depan aku yaaa. aku seneng bisa kenal kamu apa adanya, dengan semua sisi kamu.</p>
+            </div>
+          </div>
+
+          <div class="mt-8">
+            <button onclick="goToStage(6)" class="btn-cosmic px-7 py-3.5 rounded-2xl text-xs sm:text-sm">
+              MENUJU DESTINASI TERAKHIR →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <!-- STAGE 6: MISI TERAKHIR — A NEW GALAXY, A NEW YEAR -->
+      <!-- ============================================ -->
+      <section id="stage-6" class="stage flex-col items-center text-center py-4 sm:py-8">
+        <span class="font-orbitron text-xs tracking-[0.25em] text-electric mb-2">MISI TERAKHIR</span>
+        <h2 class="font-orbitron font-bold text-2xl sm:text-4xl text-gold text-glow-gold mb-4">A NEW GALAXY, A NEW YEAR</h2>
+
+        <!-- Giant Glowing Planet -->
+        <div id="final-planet-box" class="flex flex-col items-center my-4">
+          <p class="font-orbitron text-sm sm:text-base text-electric tracking-[0.2em] mb-6 animate-pulse">ONE LAST DESTINATION...</p>
+          <button onclick="openFinalLetter()" class="planet-btn relative w-48 h-48 sm:w-56 sm:h-56 flex items-center justify-center cursor-pointer animate-float">
+            <div class="planet-sphere w-40 h-40 sm:w-48 sm:h-48" style="background: radial-gradient(circle at 30% 30%, #FFF7C2 0%, #F5C451 30%, #00D4FF 65%, #1E1240 100%); box-shadow: 0 0 60px rgba(245, 196, 81, 0.55), 0 0 90px rgba(0, 212, 255, 0.35);"></div>
+            <div class="planet-ring" style="width: 155%; border-width: 7px; border-color: rgba(245, 196, 81, 0.75); border-top-color: rgba(0, 212, 255, 0.25);"></div>
+          </button>
+          <p class="mt-6 text-xs font-orbitron text-gold tracking-widest">KETUK PLANET UNTUK MEMBUKA SURAT TERAKHIR</p>
+        </div>
+
+        <!-- Final Long Letter -->
+        <div id="final-letter-panel" class="hidden w-full max-w-3xl mt-2">
+          <div class="unfold-letter holo-panel-gold rounded-3xl p-6 sm:p-10 text-left">
+            <div class="flex items-center justify-between border-b border-gold/30 pb-3 mb-5">
+              <div class="font-orbitron text-xs tracking-widest text-gold">FINAL TRANSMISSION • NEW YEAR 2027</div>
+              <div class="text-xs font-space text-electric">For Bhanu Kresna</div>
+            </div>
+            <div class="letter-scroll max-h-[58vh] overflow-y-auto pr-2 font-jakarta text-sm sm:text-base leading-relaxed space-y-4 text-slate-100">
+              <p class="font-bold text-gold text-lg">buat Kresnaaa, seseorang yang jadi bagian dari tahun 2026 akuuu.</p>
+              <p>akhirnyaaa kita sampee di penghujung tahun iniii. jujurrr, aku nggak tau harus mulai dari mana buat ngejelasin betapa bersyukurnya aku karena bisa punya kamu di tahun iniii.</p>
+              <p>kalau dipikir-pikir, banyak banget yaaa hal yang udah terjadi. ada hari-hari yang menyenangkan, momen yang bikin ketawa, hal-hal random yang nggak terduga, dan mungkin ada juga hari yang nggak selalu mudah buat kitaa. tapiii, dari semuanya itu, aku tetep seneng karena bisa ngelewatin banyak hal sambil mengenal kamu lebih jauhhh.</p>
+              <p>buat tahun 2027 nanti, aku berharap semogaaa kamu selalu sehat, bahagia, dan dikelilingi banyak hal baik. semoga semua yang sedang kamu perjuangkan bisa menemukan jalannya, semua mimpi yang kamu simpan bisa tercapai, dan kamu selalu punya alasan buat bangun setiap hari dengan semangat baru.</p>
+              <p>aku juga berharap kamu bisa terus berkembang, terus percaya sama kemampuan diri kamu sendiri, dan nggak pernah lupa kalau kamu punya banyaaak potensi hebat di dalam dirimu.</p>
+              <p>dan buat kitaaa, semogaaa masih ada banyak cerita yang bisa kita buat. lebih banyak tawa, lebih banyak foto, lebih banyak tempat yang bisa dikunjungi, lebih banyak hal random yang bisa kita lakuin, dan lebih banyak tanggal yang nantinya jadi kenangan buat kitaaa.</p>
+              <p>aku nggak minta semuanya harus selalu sempurna. aku cuma berharap kita bisa terus belajar memahami satu sama lain, saling menghargai, dan menikmati setiap bagian dari perjalanan ini.</p>
+              <p>makasiii banyaaak yaaa, Kresnaaa. makasiii udah hadir, udah jadi diri kamu sendiri, dan udah jadi salah satu bagian paling berharga dari tahun iniii.</p>
+              <p class="italic text-electric font-medium">i'm really happy that the universe brought you into my little world.</p>
+              <p>semogaaa tahun depan jadi tahun yang indah buat kamuuu. dan semogaaa, di antara miliaran bintang yang ada di luar sana, kita masih bisa menemukan jalan buat saling bertemu dan bikin cerita baru lagiii.</p>
+              <p class="font-orbitron font-bold text-xl text-gold text-glow-gold pt-2">LOVE YOUUU, KRESNAAA!!!!</p>
+            </div>
+          </div>
+
+          <div class="mt-8">
+            <button onclick="goToStage(7)" class="btn-cosmic px-8 py-4 rounded-2xl text-xs sm:text-sm">
+              LIHAT AKHIR PETUALANGAN ✨
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <!-- STAGE 7: HALAMAN PENUTUP (MISSION COMPLETED) -->
+      <!-- ============================================ -->
+      <section id="stage-7" class="stage flex-col items-center text-center py-8 sm:py-14">
+        <!-- Orbiting Mini Planets & Spaceship Banner -->
+        <div class="relative w-44 h-28 flex items-center justify-center mb-4 animate-float">
+          <svg width="150" height="100" viewBox="0 0 150 100" fill="none">
+            <circle cx="28" cy="52" r="14" fill="#00D4FF" opacity="0.85" />
+            <circle cx="122" cy="48" r="16" fill="#C82855" opacity="0.85" />
+            <ellipse cx="122" cy="48" rx="24" ry="7" transform="rotate(-18 122 48)" stroke="#F5C451" stroke-width="2" />
+            <path d="M75 14 C88 34 92 54 90 76 L60 76 C58 54 62 34 75 14 Z" fill="#EEF4FF" stroke="#F5C451" stroke-width="2" />
+            <circle cx="75" cy="48" r="8" fill="#00D4FF" stroke="#050714" stroke-width="2" />
+            <path d="M75 76 C68 88 72 95 75 98 C78 95 82 88 75 76 Z" fill="#F5C451" />
+          </svg>
+        </div>
+
+        <h2 class="font-orbitron font-black text-3xl sm:text-5xl md:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-gold via-white to-electric text-glow-gold mb-4">
+          HAPPY NEW YEAR 2027!!
+        </h2>
+        <p class="font-orbitron text-lg sm:text-2xl text-electric text-glow-blue mb-3">
+          SELAMAT TAHUN BARUUU, KRESNAAA!!!
+        </p>
+        <div class="inline-block px-5 py-1.5 rounded-full bg-gold/20 border border-gold text-gold font-orbitron text-xs tracking-[0.22em] mb-6">
+          MISSION COMPLETED.
+        </div>
+
+        <div class="holo-panel rounded-3xl p-6 sm:p-8 max-w-xl w-full mb-8">
+          <p class="font-jakarta text-base sm:text-lg text-slate-100 leading-relaxed mb-4">
+            terima kasih udah jadi bagian dari little universe akuuu. sampai ketemu di petualangan berikutnyaaa!!
+          </p>
+          <p class="font-space italic text-gold text-sm sm:text-base">
+            With all my love, Arianna.
+          </p>
+        </div>
+
+        <button onclick="restartAdventure()" class="btn-holo px-6 py-3 rounded-2xl text-xs sm:text-sm">
+          ULANGI PETUALANGAN
+        </button>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- FLOATING EASTER EGG STAR BUTTON -->
+  <button id="secret-star-btn" onclick="openEasterEggStar()" title="Ada apa ya di sini?" class="fixed bottom-5 right-5 z-50 w-11 h-11 rounded-full bg-navy/70 border border-gold/50 flex items-center justify-center shadow-[0_0_18px_rgba(245,196,81,0.55)] hover:scale-125 transition-all cursor-pointer animate-twinkle" aria-label="Bintang rahasia">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="#F5C451">
+      <path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z" />
+    </svg>
+  </button>
+
+  <!-- GENERAL HOLOGRAM MODAL -->
+  <div id="modal-overlay" class="modal-backdrop" onclick="closeModal(event)">
+    <div class="holo-panel-gold rounded-3xl p-6 sm:p-8 max-w-lg w-full relative text-left shadow-2xl" onclick="event.stopPropagation()">
+      <button onclick="hideModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-crimson/60 text-white flex items-center justify-center cursor-pointer transition-colors">✕</button>
+      <div id="modal-badge" class="font-orbitron text-[11px] tracking-[0.2em] text-electric mb-2"></div>
+      <h3 id="modal-title" class="font-orbitron font-bold text-xl sm:text-2xl text-gold mb-4"></h3>
+      <div id="modal-body" class="font-jakarta text-sm sm:text-base leading-relaxed text-slate-100"></div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX MODAL FOR POLAROID -->
+  <div id="lightbox-overlay" class="modal-backdrop" onclick="closeLightbox(event)">
+    <div class="polaroid max-w-sm sm:max-w-md w-full relative" onclick="event.stopPropagation()">
+      <button onclick="hideLightbox()" class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-crimson text-white font-bold shadow-lg flex items-center justify-center cursor-pointer">✕</button>
+      <div id="lightbox-img-container" class="w-full aspect-square rounded-md overflow-hidden bg-navy flex items-center justify-center"></div>
+      <p id="lightbox-caption" class="mt-4 text-center font-jakarta italic font-medium text-slate-800 text-sm sm:text-base px-2"></p>
+    </div>
+  </div>
+
+  <!-- HIDDEN FILE INPUT FOR PHOTO UPLOAD -->
+  <input id="photo-upload-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+
+  <script>
+    // ====================================================
+    // 1. STATE & DATA
+    // ====================================================
+    let currentStage = 0;
+    const stageLabels = [
+      'TRANSMISSION',
+      'MISI 1 • BUMI',
+      'MISI 2 • GALERI',
+      'MISI 3 • PLANET',
+      'MISI 4 • GUARDIANS',
+      'MISI 5 • SECRET',
+      'MISI TERAKHIR',
+      'COMPLETED!'
+    ];
+    const stageProgress = [0, 14, 28, 45, 62, 78, 92, 100];
+    const visitedPlanets = { sep: false, oct: false, nov: false, dec: false };
+    let currentUploadIndex = null;
+    let fireworksActive = false;
+    let warpSpeed = 1;
+
+    // Polaroid memories
+    const memories = [
+      { caption: "salah satu hari yang pengen aku ulang lagiii.", tilt: "-3deg", grad: ["#00D4FF", "#6C2BD9"], label: "Memory 01" },
+      { caption: "kok bisa yaaa, sesimpel ini tapi bikin kangen.", tilt: "2.5deg", grad: ["#F5C451", "#C82855"], label: "Memory 02" },
+      { caption: "my favorite human in the whole universe.", tilt: "-2deg", grad: ["#C82855", "#1E1240"], label: "Memory 03" },
+      { caption: "another little memory with youuu.", tilt: "3deg", grad: ["#6C2BD9", "#00D4FF"], label: "Memory 04" },
+      { caption: "jangan bosen-bosen yaaa bikin kenangan sama akuuu hehe.", tilt: "-2.5deg", grad: ["#F5C451", "#6C2BD9"], label: "Memory 05" }
+    ];
+
+    // Load saved photos from localStorage if any
+    let savedPhotos = {};
+    try {
+      savedPhotos = JSON.parse(localStorage.getItem('olu_photos') || '{}');
+    } catch (e) {
+      savedPhotos = {};
+    }
+
+    const planetData = {
+      sep: {
+        badge: "PLANET 01 • SEPTEMBER 2026",
+        title: "WHERE IT ALL BEGAN",
+        text: "siapa sangka yaaa, semuanya bisa mulai dari hal-hal kecil yang awalnya mungkin nggak pernah kita sangka bakal jadi cerita sejauh iniii. aku masih inget gimana awal kita saling kenal, bercanda, sampai akhirnya tanggal 28 September 2026 jadi salah satu tanggal paling spesial buat akuuu."
+      },
+      oct: {
+        badge: "PLANET 02 • OCTOBER 2026",
+        title: "LITTLE THINGS, BIG MEANINGS",
+        text: "bulan iniii banyak banget hal seru yaaa. mulai dari hadiah kecil, ulang tahun kamuuu, sampai momen-momen random yang ternyata masih aku inget sampai sekarang. aku harap kamu tauu kalau hal-hal sederhana yang kamu lakuin juga bisa bikin aku sebahagia ituuu."
+      },
+      nov: {
+        badge: "PLANET 03 • NOVEMBER 2026",
+        title: "MORE THAN JUST MEMORIES",
+        text: "dan ternyataaa, semakin hari semakin banyak cerita yang kita punyaaa. ada obrolan random, candaan, cerita-cerita kecil, dan banyak hal yang bikin aku semakin bersyukur bisa kenal sama kamuuu."
+      },
+      dec: {
+        badge: "PLANET 04 • DECEMBER 2026",
+        title: "UNTIL THE LAST STAR",
+        text: "akhirnyaaa kita sampee di bulan terakhir tahun iniii. rasanya cepet banget yaaa?? aku seneng karena kita masih bisa sampai di penghujung tahun ini bersama. makasiii udah jadi bagian dari perjalanan aku selama 2026 yaaa."
+      }
+    };
+
+    const guardianData = {
+      starlord: {
+        badge: "GUARDIANS' TRANSMISSION",
+        title: "STAR-LORD",
+        text: "buat kamu yang punya banyaaak mimpi dan hal yang pengen dicapaiii. jangan berhenti percaya sama diri sendiri yaaa. aku tau kamu punya potensi yang hebattt, dan aku harap kamu selalu punya keberanian buat ngejar semua yang kamu mau."
+      },
+      rocket: {
+        badge: "GUARDIANS' TRANSMISSION",
+        title: "ROCKET",
+        text: "jangan terlalu keras sama diri sendiriii!! nggak semua hal harus berjalan sempurna, dan nggak apa-apa kalau sesekali kamu butuh istirahat. kamu juga harus kasih kesempatan buat diri kamu sendiri buat bahagiaaa."
+      },
+      groot: {
+        badge: "GUARDIANS' TRANSMISSION",
+        title: "GROOT",
+        text: "aku harap kamu selalu dikelilingi hal-hal baik, orang-orang yang tulus, dan banyak alasan buat tersenyum. jangan lupa kalau kamu berharga, bahkan di hari-hari ketika kamu mungkin nggak merasa begitu."
+      },
+      drax: {
+        badge: "GUARDIANS' TRANSMISSION",
+        title: "DRAX",
+        text: "tetap jadi Kresna yang akuuu kenal yaaa. dengan segala keunikan, tingkah random, candaan, dan hal-hal yang bikin kamu jadi kamuuu. nggak perlu jadi orang lain untuk jadi seseorang yang hebat."
+      }
+    };
+
+    // ====================================================
+    // 2. WEB AUDIO API (AMBIENT SPACE MUSIC + SFX)
+    // ====================================================
+    let audioCtx = null;
+    let isMusicPlaying = false;
+    let ambientGain = null;
+    let ambientTimer = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration = 0.14, type = 'sine', vol = 0.08) {
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playClick() { playTone(520, 0.08, 'triangle', 0.06); }
+    function playOpen() {
+      playTone(440, 0.12, 'sine', 0.07);
+      setTimeout(() => playTone(660, 0.18, 'sine', 0.07), 80);
+      setTimeout(() => playTone(880, 0.25, 'triangle', 0.05), 160);
+    }
+    function playEasterEgg() {
+      [587, 740, 880, 1175].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.22, 'sine', 0.06), i * 75);
+      });
+    }
+    function playWarp() {
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(110, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(620, audioCtx.currentTime + 1.2);
+        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.5);
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(900, audioCtx.currentTime);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 1.5);
+      } catch (e) {}
+    }
+
+    function toggleMusic() {
+      initAudio();
+      const icon = document.getElementById('music-icon');
+      const label = document.getElementById('music-label');
+      if (isMusicPlaying) {
+        isMusicPlaying = false;
+        clearInterval(ambientTimer);
+        if (ambientGain) {
+          ambientGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
+        }
+        icon.textContent = '🔇';
+        label.textContent = 'PLAY';
+      } else {
+        isMusicPlaying = true;
+        icon.textContent = '🔊';
+        label.textContent = 'PAUSE';
+        startAmbientLoop();
+      }
+    }
+
+    function startAmbientLoop() {
+      ambientGain = audioCtx.createGain();
+      ambientGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      ambientGain.gain.linearRampToValueAtTime(0.045, audioCtx.currentTime + 1.2);
+      ambientGain.connect(audioCtx.destination);
+
+      const chords = [
+        [220, 261.63, 329.63, 392],   // Am7
+        [174.61, 220, 261.63, 329.63],// Fmaj7
+        [196, 246.94, 293.66, 392],   // G
+        [164.81, 196, 246.94, 329.63] // Em7
+      ];
+      let step = 0;
+
+      const playChord = () => {
+        if (!isMusicPlaying) return;
+        const notes = chords[step % chords.length];
+        step++;
+        notes.forEach((freq) => {
+          const osc = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          const g = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(650, audioCtx.currentTime);
+          g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+          g.gain.linearRampToValueAtTime(0.28, audioCtx.currentTime + 1.2);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 4.4);
+          osc.connect(filter);
+          filter.connect(g);
+          g.connect(ambientGain);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 4.5);
+        });
+      };
+
+      playChord();
+      ambientTimer = setInterval(playChord, 4200);
+    }
+
+    // ====================================================
+    // 3. STARFIELD CANVAS + SHOOTING STARS + FIREWORKS
+    // ====================================================
+    const canvas = document.getElementById('space-canvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    let meteors = [];
+    let fireworks = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: Math.min(180, Math.floor((canvas.width * canvas.height) / 6500)) }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.8 + 0.3,
+        speed: Math.random() * 0.45 + 0.08,
+        alpha: Math.random() * 0.7 + 0.3,
+        color: Math.random() > 0.8 ? '#00D4FF' : (Math.random() > 0.85 ? '#F5C451' : '#FFFFFF')
+      }));
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function spawnMeteor() {
+      if (Math.random() < 0.015) {
+        meteors.push({
+          x: Math.random() * canvas.width,
+          y: -10,
+          len: Math.random() * 70 + 40,
+          speed: Math.random() * 8 + 7,
+          alpha: 1
+        });
+      }
+    }
+
+    function spawnFireworkBurst() {
+      const cx = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
+      const cy = Math.random() * canvas.height * 0.5 + canvas.height * 0.1;
+      const colors = ['#F5C451', '#00D4FF', '#C82855', '#B46BFF', '#FFFFFF'];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      for (let i = 0; i < 28; i++) {
+        const angle = (Math.PI * 2 * i) / 28;
+        const speed = Math.random() * 3.5 + 1.5;
+        fireworks.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          color
+        });
+      }
+    }
+
+    function animateCanvas() {
+      ctx.fillStyle = 'rgba(5, 7, 20, 0.32)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Stars
+      for (const s of stars) {
+        s.y += s.speed * warpSpeed;
+        if (s.y > canvas.height) {
+          s.y = -2;
+          s.x = Math.random() * canvas.width;
+        }
+        ctx.beginPath();
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = s.alpha;
+        if (warpSpeed > 3) {
+          ctx.fillRect(s.x, s.y, s.r, s.r * warpSpeed * 1.4);
+        } else {
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // Meteors
+      spawnMeteor();
+      meteors = meteors.filter((m) => m.alpha > 0.02);
+      for (const m of meteors) {
+        const grad = ctx.createLinearGradient(m.x, m.y, m.x - m.len, m.y - m.len * 0.6);
+        grad.addColorStop(0, `rgba(245, 196, 81, ${m.alpha})`);
+        grad.addColorStop(1, 'rgba(0, 212, 255, 0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(m.x - m.len, m.y - m.len * 0.6);
+        ctx.stroke();
+        m.x += m.speed;
+        m.y += m.speed * 0.6;
+        m.alpha -= 0.018;
+      }
+
+      // Cosmic Fireworks on Finale
+      if (fireworksActive && Math.random() < 0.05) {
+        spawnFireworkBurst();
+      }
+      fireworks = fireworks.filter((p) => p.life > 0.02);
+      for (const p of fireworks) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.03;
+        p.life -= 0.015;
+        ctx.beginPath();
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.arc(p.x, p.y, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(animateCanvas);
+    }
+
+    // ====================================================
+    // 4. TYPEWRITER INTRO
+    // ====================================================
+    function typeText(el, text, speed, callback) {
+      let i = 0;
+      el.textContent = '';
+      const timer = setInterval(() => {
+        el.textContent += text.charAt(i);
+        i++;
+        if (i >= text.length) {
+          clearInterval(timer);
+          if (callback) callback();
+        }
+      }, speed);
+    }
+
+    function runIntroTyping() {
+      const l1 = document.getElementById('intro-line-1');
+      const l2 = document.getElementById('intro-line-2');
+      const l3 = document.getElementById('intro-line-3');
+      typeText(l1, 'hellooo, KRESNAAA!!!!', 45, () => {
+        setTimeout(() => {
+          typeText(l2, 'adaaa satu pesan rahasia dari seseorang yang pengen banget kamu baca sebelum tahun iniii bener-bener berakhirr.', 22, () => {
+            setTimeout(() => {
+              typeText(l3, 'jadiii, siap-siap yaaa. sepertinyaaa kamu punya satu misi spesial yang harus diselesaikannn hehe.', 22);
+            }, 250);
+          });
+        }, 250);
+      });
+    }
+
+    // ====================================================
+    // 5. NAVIGATION & HUD
+    // ====================================================
+    function renderHudDots() {
+      const container = document.getElementById('hud-nav-dots');
+      container.innerHTML = '';
+      for (let i = 0; i < stageLabels.length; i++) {
+        const dot = document.createElement('button');
+        dot.title = stageLabels[i];
+        dot.onclick = () => goToStage(i);
+        dot.className = `w-2 h-2 rounded-full transition-all cursor-pointer ${
+          i === currentStage
+            ? 'bg-gold scale-125 shadow-[0_0_8px_#F5C451]'
+            : i < currentStage
+              ? 'bg-electric'
+              : 'bg-white/25 hover:bg-white/50'
+        }`;
+        container.appendChild(dot);
+      }
+    }
+
+    function goToStage(index) {
+      playClick();
+      document.querySelectorAll('.stage').forEach((el) => el.classList.remove('active'));
+      const target = document.getElementById(`stage-${index}`);
+      if (target) {
+        target.classList.add('active');
+        currentStage = index;
+      }
+      const pct = stageProgress[index] || 0;
+      document.getElementById('hud-progress-bar').style.width = `${pct}%`;
+      document.getElementById('hud-progress-text').textContent = `${pct}%`;
+      document.getElementById('hud-mission-label').textContent = stageLabels[index];
+      fireworksActive = index === 7;
+      if (index === 7) {
+        spawnFireworkBurst();
+        setTimeout(spawnFireworkBurst, 400);
+      }
+      renderHudDots();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startAdventure() {
+      playWarp();
+      warpSpeed = 14;
+      const overlay = document.getElementById('warp-overlay');
+      const rocket = document.getElementById('rocket-container');
+      overlay.classList.add('show');
+      rocket.classList.remove('rocket-animate');
+      void rocket.offsetWidth;
+      rocket.classList.add('rocket-animate');
+
+      setTimeout(() => {
+        warpSpeed = 1;
+        overlay.classList.remove('show');
+        goToStage(1);
+      }, 1750);
+    }
+
+    function restartAdventure() {
+      // Reset capsule/gift/final panels
+      document.getElementById('capsule-wrapper').classList.remove('hidden');
+      document.getElementById('mission1-letter').classList.add('hidden');
+      document.getElementById('secret-planet-box').classList.remove('hidden');
+      document.getElementById('secret-gift-box').classList.add('hidden');
+      document.getElementById('secret-message-card').classList.add('hidden');
+      document.getElementById('final-planet-box').classList.remove('hidden');
+      document.getElementById('final-letter-panel').classList.add('hidden');
+      goToStage(0);
+    }
+
+    // ====================================================
+    // 6. MISSION 1: CAPSULE
+    // ====================================================
+    function openCapsule() {
+      playOpen();
+      spawnConfetti(window.innerWidth / 2, window.innerHeight / 2);
+      document.getElementById('capsule-wrapper').classList.add('hidden');
+      document.getElementById('mission1-letter').classList.remove('hidden');
+    }
+
+    // ====================================================
+    // 7. MISSION 2: POLAROID GALLERY & PHOTO UPLOAD
+    // ====================================================
+    function makePlaceholderSVG(grad, label) {
+      return `
+        <svg viewBox="0 0 300 300" class="w-full h-full">
+          <defs>
+            <linearGradient id="g-${label.replace(/\s/g,'')}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${grad[0]}" />
+              <stop offset="100%" stop-color="${grad[1]}" />
+            </linearGradient>
+          </defs>
+          <rect width="300" height="300" fill="url(#g-${label.replace(/\s/g,'')})" />
+          <circle cx="65" cy="70" r="2.5" fill="white" opacity="0.85"/>
+          <circle cx="220" cy="55" r="3" fill="#F5C451" opacity="0.9"/>
+          <circle cx="245" cy="180" r="2" fill="white" opacity="0.75"/>
+          <circle cx="80" cy="220" r="3" fill="white" opacity="0.7"/>
+          <circle cx="150" cy="135" r="46" fill="rgba(5,7,20,0.28)" stroke="rgba(255,255,255,0.45)" stroke-width="2" />
+          <ellipse cx="150" cy="135" rx="74" ry="18" transform="rotate(-18 150 135)" fill="none" stroke="rgba(245,196,81,0.75)" stroke-width="3" />
+          <path d="M150 148 C144 140 134 139 134 130 C134 123 142 121 150 129 C158 121 166 123 166 130 C166 139 156 140 150 148 Z" fill="#F5C451"/>
+          <text x="150" y="232" text-anchor="middle" fill="white" font-family="Orbitron, sans-serif" font-size="14" font-weight="700" letter-spacing="2">${label.toUpperCase()}</text>
+          <text x="150" y="255" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-family="Plus Jakarta Sans, sans-serif" font-size="11">Tap 📷 untuk upload foto asli</text>
+        </svg>
+      `;
+    }
+
+    function renderPolaroids() {
+      const grid = document.getElementById('polaroid-grid');
+      grid.innerHTML = '';
+      memories.forEach((m, idx) => {
+        const imgSrc = savedPhotos[idx];
+        const card = document.createElement('div');
+        card.className = 'polaroid w-64 cursor-pointer';
+        card.style.transform = `rotate(${m.tilt})`;
+        card.innerHTML = `
+          <div class="relative w-full aspect-square rounded-md overflow-hidden bg-navy" onclick="openLightbox(${idx})">
+            ${imgSrc
+              ? `<img src="${imgSrc}" alt="${m.label}" class="w-full h-full object-cover" />`
+              : makePlaceholderSVG(m.grad, m.label)
+            }
+            <button onclick="event.stopPropagation(); triggerPhotoUpload(${idx})" title="Ganti foto asli" class="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-navy/80 hover:bg-gold hover:text-navy text-white border border-white/40 flex items-center justify-center text-sm transition-colors cursor-pointer">
+              📷
+            </button>
+          </div>
+          <p class="mt-3 text-xs font-jakarta italic text-slate-700 leading-snug" onclick="openLightbox(${idx})">${m.caption}</p>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function triggerPhotoUpload(idx) {
+      playClick();
+      currentUploadIndex = idx;
+      document.getElementById('photo-upload-input').click();
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file || currentUploadIndex === null) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        savedPhotos[currentUploadIndex] = e.target.result;
+        try {
+          localStorage.setItem('olu_photos', JSON.stringify(savedPhotos));
+        } catch (err) {
+          // If quota exceeded, photo still displays for current session
+        }
+        renderPolaroids();
+        playOpen();
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function openLightbox(idx) {
+      playClick();
+      const m = memories[idx];
+      const imgSrc = savedPhotos[idx];
+      const container = document.getElementById('lightbox-img-container');
+      container.innerHTML = imgSrc
+        ? `<img src="${imgSrc}" alt="${m.label}" class="w-full h-full object-cover" />`
+        : makePlaceholderSVG(m.grad, m.label);
+      document.getElementById('lightbox-caption').textContent = `"${m.caption}"`;
+      document.getElementById('lightbox-overlay').classList.add('open');
+    }
+
+    function closeLightbox(e) {
+      if (e.target.id === 'lightbox-overlay') hideLightbox();
+    }
+    function hideLightbox() {
+      document.getElementById('lightbox-overlay').classList.remove('open');
+    }
+
+    // ====================================================
+    // 8. MISSION 3 & 4: PLANETS & GUARDIANS MODALS
+    // ====================================================
+    function showModal(badge, title, body) {
+      document.getElementById('modal-badge').textContent = badge;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      document.getElementById('modal-overlay').classList.add('open');
+    }
+
+    function closeModal(e) {
+      if (e.target.id === 'modal-overlay') hideModal();
+    }
+    function hideModal() {
+      document.getElementById('modal-overlay').classList.remove('open');
+    }
+
+    function openPlanet(key) {
+      playOpen();
+      const p = planetData[key];
+      showModal(p.badge, p.title, p.text);
+      visitedPlanets[key] = true;
+      const badgeEl = document.getElementById(`badge-${key}`);
+      if (badgeEl) badgeEl.classList.remove('hidden');
+      const count = Object.values(visitedPlanets).filter(Boolean).length;
+      document.getElementById('planets-status').textContent = `${count} / 4 Planet Dijelajahi`;
+    }
+
+    function openGuardian(key) {
+      playOpen();
+      const g = guardianData[key];
+      showModal(g.badge, g.title, g.text);
+    }
+
+    // ====================================================
+    // 9. MISSION 5: SECRET MESSAGE
+    // ====================================================
+    function revealGiftBox() {
+      playOpen();
+      document.getElementById('secret-planet-box').classList.add('hidden');
+      document.getElementById('secret-gift-box').classList.remove('hidden');
+      document.getElementById('secret-gift-box').classList.add('flex');
+    }
+
+    function openSecretGift() {
+      playEasterEgg();
+      spawnConfetti(window.innerWidth / 2, window.innerHeight / 2);
+      document.getElementById('secret-gift-box').classList.add('hidden');
+      document.getElementById('secret-message-card').classList.remove('hidden');
+    }
+
+    // ====================================================
+    // 10. MISSION 6: FINAL LETTER
+    // ====================================================
+    function openFinalLetter() {
+      playOpen();
+      spawnConfetti(window.innerWidth / 2, window.innerHeight / 2);
+      document.getElementById('final-planet-box').classList.add('hidden');
+      document.getElementById('final-letter-panel').classList.remove('hidden');
+    }
+
+    // ====================================================
+    // 11. EASTER EGGS & CONFETTI
+    // ====================================================
+    function triggerEasterEgg28() {
+      playEasterEgg();
+      spawnConfetti(window.innerWidth / 2, window.innerHeight / 3);
+      showModal(
+        "★ EASTER EGG DITEMUKAN!",
+        "28 September 2026",
+        "28 September 2026 — tanggal spesial kitaa!! kamu teliti bangettt bisa nemu angka ini hehe."
+      );
+    }
+
+    function openEasterEggStar() {
+      playEasterEgg();
+      spawnConfetti(window.innerWidth - 60, window.innerHeight - 60);
+      showModal(
+        "★ BINTANG RAHASIA DITEMUKAN!",
+        "Bonus Pesan dari Arianna",
+        "cieee nemu bintang rahasiaaa!! bonus pesan nih: makasiii udah selalu jadi alasan aku senyum-senyum sendiri tiap hari hehe. happy new year 2027, Kresnaaa!!"
+      );
+    }
+
+    function spawnConfetti(x, y) {
+      const colors = ['#F5C451', '#00D4FF', '#C82855', '#6C2BD9', '#FFFFFF'];
+      for (let i = 0; i < 24; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        const size = Math.random() * 8 + 4;
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        document.body.appendChild(el);
+
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.random() * 140 + 40;
+        const tx = Math.cos(angle) * dist;
+        const ty = Math.sin(angle) * dist;
+
+        el.animate([
+          { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+          { transform: `translate(${tx}px, ${ty}px) scale(0)`, opacity: 0 }
+        ], {
+          duration: 850 + Math.random() * 300,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+        }).onfinish = () => el.remove();
+      }
+    }
+
+    // ====================================================
+    // 12. INIT
+    // ====================================================
+    window.onload = function() {
+      animateCanvas();
+      renderHudDots();
+      renderPolaroids();
+      runIntroTyping();
+    };
+  </script>
+</body>
+</html>
