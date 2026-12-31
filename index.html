@@ -1535,6 +1535,23 @@
       renderHudDots();
       renderPolaroids();
       runIntroTyping();
+    const photos = [
+      "IMG_20261231_193628_756.jpg",
+      "IMG_20261231_193630_868.jpg",
+      "IMG_20261231_193631_642.jpg",
+      "IMG_20261231_193633_524.jpg",
+      "IMG_20261231_193634_451.jpg"
+    ];
+    const slots = [...document.querySelectorAll("img")];
+    slots.forEach((img, i) => {
+      if (!img.getAttribute("src") || img.naturalWidth === 0) {
+        img.src = photos[i % photos.length];
+      }
+    });
+  };
+</script>
+
+
     };
   </script>
 </body>
